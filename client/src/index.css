@@ -1,7 +1,21 @@
 @import "tailwindcss";
 
+@theme {
+  --color-background: #111318;
+  --color-surface: #191c22;
+  --color-border: #2c3038;
+  --color-primary: #bef264;
+  --color-foreground: #f4f4f5;
+  --color-muted: #a1a1aa;
+}
+
 body {
-  background-color: #111318;
-  color: #f4f4f5;
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   font-family: Arial, sans-serif;
+}
+
+button {
+  cursor: pointer;
 }

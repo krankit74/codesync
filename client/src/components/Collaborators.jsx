@@ -1,4 +1,6 @@
+import Button from "./ui/Button";
 import { useState } from "react";
+
 
 function Collaborators() {
   const [users, setUsers] = useState([
@@ -66,14 +68,9 @@ function Collaborators() {
                    outline-none focus:border-lime-400"
       />
 
-      <button
-        onClick={addUser}
-        className="bg-lime-400 text-black font-medium
-                   px-5 rounded-lg hover:bg-lime-300
-                   cursor-pointer"
-      >
-        Add User
-      </button>
+    <Button onClick={addUser}>
+  Add User
+</Button>
     </div>
   </main>
 );
