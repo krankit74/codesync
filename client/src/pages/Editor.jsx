@@ -4,62 +4,25 @@ import { useParams, Link } from "react-router";
 import EditorLayout from "../layouts/EditorLayout";
 import FileExplorer from "../components/editor/FileExplorer";
 import EditorTabs from "../components/editor/EditorTabs";
-import CollaboratorsPanel from "../components/editor/CollaboratorsPanel";
+import CodeEditor from "../components/editor/CodeEditor";
 import TerminalPanel from "../components/editor/TerminalPanel";
+import CollaboratorsPanel from "../components/editor/CollaboratorsPanel";
 import Button from "../components/ui/Button";
+
+import useWorkspace from "../hooks/useWorkspace";
 
 import {
   getRecentRooms,
   isValidRoomId,
 } from "../utils/roomStorage";
 
-const files = [
-  {
-    id: "app",
-    name: "App.jsx",
-    language: "javascript",
-    content: `function App() {
-  return (
-    <h1>Hello CodeSync!</h1>
-  );
-}
-
-export default App;`,
-  },
-  {
-    id: "css",
-    name: "index.css",
-    language: "css",
-    content: `body {
-  margin: 0;
-  background: #111318;
-  color: white;
-}`,
-  },
-  {
-    id: "main",
-    name: "main.jsx",
-    language: "javascript",
-    content: `import { createRoot } from "react-dom/client";
-import App from "./App";
-
-createRoot(document.getElementById("root"))
-  .render(<App />);`,
-  },
-];
-
-function Editor() {
-  const { roomId } = useParams();
-
-  const [activeFile, setActiveFile] = useState("app");
+function RoomWorkspace({ roomId }) {
   const [message, setMessage] = useState("");
+
+  const workspace = useWorkspace(roomId);
 
   const room = getRecentRooms().find(
     item => item.id === roomId
-  );
-
-  const currentFile = files.find(
-    file => file.id === activeFile
   );
 
   async function copyRoomId() {
@@ -71,24 +34,16 @@ function Editor() {
     }
   }
 
-  if (!roomId || !isValidRoomId(roomId)) {
-    return (
-      <main className="p-10">
-        <h1>Invalid room ID</h1>
-        <Link to="/dashboard" className="text-primary">
-          Back to dashboard
-        </Link>
-      </main>
-    );
-  }
-
   const header = (
     <header className="flex flex-wrap items-center
                        justify-between gap-3 px-5 py-3
                        border-b border-border bg-surface">
 
       <div className="flex items-center gap-4 min-w-0">
-        <Link to="/dashboard" className="font-bold text-primary">
+        <Link
+          to="/dashboard"
+          className="font-bold text-primary"
+        >
           CodeSync
         </Link>
 
@@ -117,38 +72,37 @@ function Editor() {
 
       explorer={
         <FileExplorer
-          files={files}
-          activeFile={activeFile}
-          onSelect={setActiveFile}
+          nodes={workspace.nodes}
+          activeFile={workspace.activeFile}
+          onSelect={workspace.openFile}
+          onCreate={workspace.createNode}
+          onRename={workspace.renameNode}
+          onDelete={workspace.deleteNode}
         />
       }
 
       tabs={
         <EditorTabs
-          files={files}
-          activeFile={activeFile}
-          onSelect={setActiveFile}
+          files={workspace.openTabs}
+          activeFile={workspace.activeFile}
+          onSelect={workspace.openFile}
+          onClose={workspace.closeTab}
         />
       }
 
       editor={
-        <div className="p-5 font-mono text-sm">
-          {currentFile.content.split("\n").map((line, index) => (
-            <div
-              key={index}
-              className="flex gap-5 leading-7 whitespace-pre"
-            >
-              <span className="text-muted select-none w-6
-                               shrink-0 text-right">
-                {index + 1}
-              </span>
-
-              <span className="text-emerald-300">
-                {line}
-              </span>
-            </div>
-          ))}
-        </div>
+        workspace.currentFile ? (
+          <CodeEditor
+            roomId={roomId}
+            file={workspace.currentFile}
+            onContentChange={workspace.updateFile}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center
+                          justify-center text-muted">
+            Select a file to start editing.
+          </div>
+        )
       }
 
       terminal={<TerminalPanel />}
@@ -156,6 +110,26 @@ function Editor() {
       collaborators={<CollaboratorsPanel />}
 
     />
+  );
+}
+
+function Editor() {
+  const { roomId } = useParams();
+
+  if (!roomId || !isValidRoomId(roomId)) {
+    return (
+      <main className="p-10">
+        <h1>Invalid room ID</h1>
+
+        <Link to="/dashboard" className="text-primary">
+          Back to dashboard
+        </Link>
+      </main>
+    );
+  }
+
+  return (
+    <RoomWorkspace key={roomId} roomId={roomId} />
   );
 }
 
