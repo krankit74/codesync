@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useParams, Link } from "react-router";
 
 import EditorLayout from "../layouts/EditorLayout";
@@ -7,7 +6,7 @@ import EditorTabs from "../components/editor/EditorTabs";
 import CodeEditor from "../components/editor/CodeEditor";
 import TerminalPanel from "../components/editor/TerminalPanel";
 import CollaboratorsPanel from "../components/editor/CollaboratorsPanel";
-import Button from "../components/ui/Button";
+import ShareRoom from "../components/editor/ShareRoom";
 
 import useWorkspace from "../hooks/useWorkspace";
 
@@ -17,22 +16,11 @@ import {
 } from "../utils/roomStorage";
 
 function RoomWorkspace({ roomId }) {
-  const [message, setMessage] = useState("");
-
   const workspace = useWorkspace(roomId);
 
   const room = getRecentRooms().find(
     item => item.id === roomId
   );
-
-  async function copyRoomId() {
-    try {
-      await navigator.clipboard.writeText(roomId);
-      setMessage("Copied!");
-    } catch {
-      setMessage("Unable to copy");
-    }
-  }
 
   const header = (
     <header className="flex flex-wrap items-center
@@ -52,22 +40,13 @@ function RoomWorkspace({ roomId }) {
         </span>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span role="status" className="text-xs text-primary">
-          {message}
-        </span>
-
-        <Button onClick={copyRoomId}>
-          Copy Room ID
-        </Button>
-      </div>
+      <ShareRoom roomId={roomId} />
 
     </header>
   );
 
   return (
     <EditorLayout
-
       header={header}
 
       explorer={
@@ -105,10 +84,21 @@ function RoomWorkspace({ roomId }) {
         )
       }
 
-      terminal={<TerminalPanel />}
+      terminal={
+        <TerminalPanel nodes={workspace.nodes} />
+      }
 
-      collaborators={<CollaboratorsPanel />}
-
+      collaborators={
+        <CollaboratorsPanel
+          members={[
+            {
+              id: "local-user",
+              name: "Ankit",
+              isSelf: true,
+            },
+          ]}
+        />
+      }
     />
   );
 }
