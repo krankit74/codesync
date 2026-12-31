@@ -10,17 +10,20 @@ import ShareRoom from "../components/editor/ShareRoom";
 
 import useWorkspace from "../hooks/useWorkspace";
 
+import { useState, useEffect } from "react";
+import { getRoom } from "../services/roomApi";
+
 import {
-  getRecentRooms,
+  saveRoom,
   isValidRoomId,
 } from "../utils/roomStorage";
 
-function RoomWorkspace({ roomId }) {
+function RoomWorkspace({ roomId, room }) {
   const workspace = useWorkspace(roomId);
 
-  const room = getRecentRooms().find(
-    item => item.id === roomId
-  );
+  // const room = getRecentRooms().find(
+  //   item => item.id === roomId
+  // );
 
   const header = (
     <header className="flex flex-wrap items-center
@@ -103,6 +106,74 @@ function RoomWorkspace({ roomId }) {
   );
 }
 
+function VerifiedRoom({ roomId }) {
+  const [result, setResult] = useState({
+    status: "loading",
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getRoom(roomId, controller.signal)
+      .then(room => {
+        if (controller.signal.aborted) return;
+
+        try {
+          saveRoom(room);
+        } catch (error) {
+          console.warn("Unable to save recent room", error);
+        }
+
+        setResult({
+          status: "success",
+          room,
+        });
+      })
+      .catch(error => {
+        if (controller.signal.aborted) return;
+
+        setResult({
+          status: "error",
+          message: error.message,
+        });
+      });
+
+    return () => controller.abort();
+  }, [roomId]);
+
+  if (result.status === "loading") {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <p className="text-muted">Loading workspace...</p>
+      </main>
+    );
+  }
+
+  if (result.status === "error") {
+    return (
+      <main className="min-h-screen flex flex-col
+                       items-center justify-center gap-4">
+
+        <h1 className="text-2xl text-red-400">
+          {result.message}
+        </h1>
+
+        <Link to="/dashboard" className="text-primary">
+          Back to dashboard
+        </Link>
+
+      </main>
+    );
+  }
+
+  return (
+    <RoomWorkspace
+      roomId={roomId}
+      room={result.room}
+    />
+  );
+}
+
 function Editor() {
   const { roomId } = useParams();
 
@@ -118,9 +189,9 @@ function Editor() {
     );
   }
 
-  return (
-    <RoomWorkspace key={roomId} roomId={roomId} />
-  );
+  const id = roomId.toLowerCase();
+
+  return <VerifiedRoom key={id} roomId={id} />;
 }
 
 export default Editor;
