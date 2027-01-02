@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router";
-
+import useSocket from "../hooks/useSocket";
 import EditorLayout from "../layouts/EditorLayout";
 import FileExplorer from "../components/editor/FileExplorer";
 import EditorTabs from "../components/editor/EditorTabs";
@@ -7,6 +7,7 @@ import CodeEditor from "../components/editor/CodeEditor";
 import TerminalPanel from "../components/editor/TerminalPanel";
 import CollaboratorsPanel from "../components/editor/CollaboratorsPanel";
 import ShareRoom from "../components/editor/ShareRoom";
+import SocketDiagnostics from "../components/editor/SocketDiagnostics";
 
 import useWorkspace from "../hooks/useWorkspace";
 
@@ -20,6 +21,7 @@ import {
 
 function RoomWorkspace({ roomId, room }) {
   const workspace = useWorkspace(roomId);
+ const { socket, status } = useSocket();
 
   // const room = getRecentRooms().find(
   //   item => item.id === roomId
@@ -43,7 +45,24 @@ function RoomWorkspace({ roomId, room }) {
         </span>
       </div>
 
-      <ShareRoom roomId={roomId} />
+      <div className="flex items-center gap-4">
+  <span
+    className={`text-xs ${
+      status === "connected"
+        ? "text-green-400"
+        : "text-red-400"
+    }`}
+  >
+    ● Socket: {status}
+  </span>
+
+<SocketDiagnostics
+  socket={socket}
+  status={status}
+/>
+
+  <ShareRoom roomId={roomId} />
+</div>
 
     </header>
   );
