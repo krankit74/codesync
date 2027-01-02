@@ -21,8 +21,7 @@ import {
 
 function RoomWorkspace({ roomId, room }) {
   const workspace = useWorkspace(roomId);
- const { socket, status } = useSocket();
-
+const { socket, status, roomStatus } = useSocket(roomId);
   // const room = getRecentRooms().find(
   //   item => item.id === roomId
   // );
@@ -55,6 +54,17 @@ function RoomWorkspace({ roomId, room }) {
   >
     ● Socket: {status}
   </span>
+
+  <span
+  role="status"
+  className={`text-xs ${
+    roomStatus === "joined"
+      ? "text-green-400"
+      : "text-yellow-400"
+  }`}
+>
+  ● Room: {roomStatus}
+</span>
 
 <SocketDiagnostics
   socket={socket}

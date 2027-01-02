@@ -1,5 +1,5 @@
 import { Server } from "socket.io";
-
+import { registerRoomHandlers } from "./roomHandlers.js";
 export function initializeSocket(httpServer) {
   const io = new Server(httpServer, {
     cors: {
@@ -11,6 +11,18 @@ export function initializeSocket(httpServer) {
 
   io.on("connection", socket => {
     console.log("Client connected:", socket.id);
+
+    io.on("connection", (socket) => {
+  console.log("Client connected:", socket.id);
+
+  registerRoomHandlers(socket);
+
+  // Existing server:welcome event
+
+  // Existing client:ping event
+
+  // Existing disconnect event
+});
 
     socket.emit("server:welcome", {
       message: "Connected to CodeSync server",
